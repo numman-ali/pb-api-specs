@@ -1,0 +1,60 @@
+{
+  "totalImages": 9,
+  "downloaded": 9,
+  "images": [
+    {
+      "filename": "pb-what-can-you-do-icon-1.svg",
+      "src": "https://docs.primarybid.fr/img/pb-what-can-you-do-icon-1.svg",
+      "alt": "",
+      "page": "landing"
+    },
+    {
+      "filename": "pb-what-can-you-do-icon-2.svg",
+      "src": "https://docs.primarybid.fr/img/pb-what-can-you-do-icon-2.svg",
+      "alt": "",
+      "page": "landing"
+    },
+    {
+      "filename": "pb-what-can-you-do-icon-3.svg",
+      "src": "https://docs.primarybid.fr/img/pb-what-can-you-do-icon-3.svg",
+      "alt": "",
+      "page": "landing"
+    },
+    {
+      "filename": "pb-partner-bourse-direct-dark.webp",
+      "src": "https://docs.primarybid.fr/img/pb-partner-bourse-direct-dark.webp",
+      "alt": "Bourse Direct",
+      "page": "landing"
+    },
+    {
+      "filename": "pb-partner-bourse-direct-bright.webp",
+      "src": "https://docs.primarybid.fr/img/pb-partner-bourse-direct-bright.webp",
+      "alt": "Bourse Direct",
+      "page": "landing"
+    },
+    {
+      "filename": "pb-partner-easybourse-dark.webp",
+      "src": "https://docs.primarybid.fr/img/pb-partner-easybourse-dark.webp",
+      "alt": "Easybourse",
+      "page": "landing"
+    },
+    {
+      "filename": "pb-partner-easybourse-bright.webp",
+      "src": "https://docs.primarybid.fr/img/pb-partner-easybourse-bright.webp",
+      "alt": "Easybourse",
+      "page": "landing"
+    },
+    {
+      "filename": "introduction-banner-ac932bc73a2edc5b8a8c537504b33cd5.png",
+      "src": "https://docs.primarybid.fr/assets/images/introduction-banner-ac932bc73a2edc5b8a8c537504b33cd5.png",
+      "alt": "PromaryBid ConnectAPI",
+      "page": "introduction"
+    },
+    {
+      "filename": "data-flow-diagram-ee715e6d7d699623677638cb83a9fa75.png",
+      "src": "https://docs.primarybid.fr/assets/images/data-flow-diagram-ee715e6d7d699623677638cb83a9fa75.png",
+      "alt": "Data flow diagram",
+      "page": "data-flow"
+    }
+  ]
+}
