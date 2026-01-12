@@ -161,7 +161,7 @@ Critical information for production deployments:
 | `GET /subscriptions` | Get all subscriptions | [getAllSubscriptions.md](docs/api/endpoints/getAllSubscriptions.md) |
 | `POST /subscriptions` | Create a new subscription for an open offer | [addSubscription.md](docs/api/endpoints/addSubscription.md) |
 | `GET /subscriptions/{id}` | Get specific subscription details | [getSubscriptionById.md](docs/api/endpoints/getSubscriptionById.md) |
-| `DELETE /subscriptions/{id}` | Cancel a subscription | [cancelSubscription.md](docs/api/endpoints/cancelSubscription.md) |
+| `PUT /subscriptions/{id}/cancel` | Cancel a subscription | [cancelSubscription.md](docs/api/endpoints/cancelSubscription.md) |
 
 #### Health & Monitoring
 

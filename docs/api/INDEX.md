@@ -38,7 +38,7 @@ Manage investor subscriptions to PrimaryBid offers.
 | `GET` | `/subscriptions` | Retrieve all subscriptions | [getAllSubscriptions.md](endpoints/getAllSubscriptions.md) |
 | `POST` | `/subscriptions` | Create a new subscription for an open offer | [addSubscription.md](endpoints/addSubscription.md) |
 | `GET` | `/subscriptions/{id}` | Get specific subscription details | [getSubscriptionById.md](endpoints/getSubscriptionById.md) |
-| `DELETE` | `/subscriptions/{id}` | Cancel a subscription | [cancelSubscription.md](endpoints/cancelSubscription.md) |
+| `PUT` | `/subscriptions/{id}/cancel` | Cancel a subscription | [cancelSubscription.md](endpoints/cancelSubscription.md) |
 
 **Use Cases:**
 - Submit investor orders for offers

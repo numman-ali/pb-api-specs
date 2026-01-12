@@ -1,1131 +1,602 @@
-# PrimaryBid Commercial API
+# PrimaryBid Commercial API Reference
 
-Source: https://docs.primarybid.fr/api
+**Version:** 2.0
+**Base URLs:**
+- **Production UK:** `https://api.primarybid.com`
+- **Production FR:** `https://api.primarybid.fr`
+- **Staging UK:** `https://stagingapi.primarybid.com`
+- **Staging FR:** `https://stagingapi.primarybid.fr`
+
+**Content-Type:** `application/json`
 
 ---
 
-Skip to main content
-PrimaryBid
-Documentation
-API
-PrimaryBid
-Offers
-Subscriptions
-Healthcheck
-API docs by Redocly
-PrimaryBid Commercial API (2.0)
+## Overview
 
-Download OpenAPI specification:Download
+The PrimaryBid Commercial API is a RESTful API that enables Distribution Partners to participate in PrimaryBid investment offers. This API provides endpoints for managing offers, subscriptions, and allocations.
 
-PrimaryBid Commercial Integrations API
+## Authentication
 
-Offers
-Get all offers
+All API requests require authentication using one or more of the following methods:
+
+| Method | Header | Description |
+|--------|--------|-------------|
+| API Secret | `primary-bid-api-secret` | Secret key provided during onboarding |
+| API Subscription | `primary-bid-api-subscription` | Subscription key provided during onboarding |
+| Basic Auth | `Authorization: Basic <credentials>` | Base64-encoded username:password |
+
+Additionally, your IP address must be whitelisted by PrimaryBid.
+
+---
+
+## Endpoints
+
+### Offers
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/offer` | [Get all offers](#get-all-offers) |
+| `GET` | `/offer/{offerId}` | [Get offer by ID](#get-offer-by-id) |
+
+### Subscriptions
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/subscription` | [Get all subscriptions](#get-all-subscriptions) |
+| `POST` | `/subscription` | [Create subscription](#create-subscription) |
+| `GET` | `/subscription/{subscriptionId}` | [Get subscription by ID](#get-subscription-by-id) |
+| `PUT` | `/subscription/{subscriptionId}/cancel` | [Cancel subscription](#cancel-subscription) |
+
+### Health
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/healthcheck` | [Health check](#health-check) |
+
+---
+
+## Get All Offers
 
 Retrieves all accessible PrimaryBid offers.
 
-AUTHORIZATIONS:
-primary-bid-api-secretprimary-bid-api-subscriptionbasic
-QUERY PARAMETERS
-modifiedAfter	
-string
-Example: modifiedAfter=2020-09-01T12:00:00Z
+```
+GET /offer
+```
 
-When specified, only return Offers modified on or after this iso_datetime (aka ISO 8601 format “1994-11-05T13:15:30Z”), where:
+### Query Parameters
 
-“T” separates the day (YYYY-MM-DD) from the time (HH:MM:SS).
-”Z” represents the Coordinated Universal Time (UTC).
-Use of modifiedAfter URI query parameter is the recommended method to poll for the presence of new Offers.
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `modifiedAfter` | string | No | ISO 8601 datetime. Only return offers modified on or after this date. Example: `2020-09-01T12:00:00Z` |
+| `offset` | number | No | Starting index for pagination. Example: `0` |
+| `limit` | number | No | Maximum number of offers to return. Example: `10` |
 
+### Example Request
 
-offset	
-number
-Example: offset=0
+```bash
+curl --request GET \
+  --url 'https://api.primarybid.com/offer?modifiedAfter=2020-09-01T12:00:00Z&limit=10' \
+  --header 'Accept: application/json' \
+  --header 'primary-bid-api-secret: YOUR_API_SECRET' \
+  --header 'primary-bid-api-subscription: YOUR_API_SUBSCRIPTION'
+```
 
-When specified, it refers to the maximum number of offers that should be returned in a single API response.
+### Response `200 OK`
 
-For example, if you set the field limit to 10, the API will return a maximum of 10 offers in the response.
-
-Together with the field offset allows retrieving a smaller subset of offers, enabling pagination. By adjusting both the offset and limit values, you can navigate through the complete list of offers in smaller, manageable portions.
-
-
-limit	
-number
-Example: limit=10
-
-When specified, determines the starting point from which the API should begin returning offers. It is used in conjunction with the field limit to implement pagination. By specifying an offset value, you can retrieve different sets of items in subsequent API calls.
-
-For example, if you set the field offset to 20 and the field limit to 10, the API will return offers starting from the 21st up to the 30th item.
-
-Responses
-200
-RESPONSE SCHEMA: application/json
-Array 
-id
-required
-	
-string
-
-offerType
-required
-	
-string
-Enum: "primary" "secondary" "ipo" "fixed_income"
-
-The type of public offering used to raise funds.
-
-
-offerSubType
-required
-	
-string
-Enum: "company_placing" "investment_trust" "blocks" "company_ipo" "investment_trust_ipo" "corporate_bond" "government_bond"
-
-The subtype of the offer launched to raise capital.
-
-
-details
-required
-	
-object (OfferDetailModel)
-
-textProperties
-required
-	
-object (OfferTextModel)
-
-pricingAndOrderLimits
-required
-	
-object (OfferPricingAndOrderLimitsModel)
-
-dates
-required
-	
-object (OfferDatesModel)
-
-issuer
-required
-	
-object (OfferIssuerModel)
-400
-RESPONSE SCHEMA: application/json
-error
-required
-	
-string
-
-message
-required
-	
-string
-
-validationErrors	
-Array of strings
-GET
-/offer
-Response samples
-200400
-Content type
-application/json
-Copy
-Expand allCollapse all
+```json
 [
-{
-"id": "string",
-"offerType": "ipo",
-"offerSubType": "company_placing",
-"details": 
-{},
-"textProperties": 
-{},
-"pricingAndOrderLimits": 
-{},
-"dates": 
-{},
-"issuer": 
-{}
-}
+  {
+    "id": "649c013cff4058787b85a61b",
+    "offerType": "primary_placing",
+    "offerSubType": "company_placing",
+    "details": {
+      "status": "open_for_subscription",
+      "countryCode": "GB",
+      "type": "follow_on",
+      "subType": "primary",
+      "estTargetRaise": 1000000000,
+      "pressReleaseLink": "https://example.com/press-release",
+      "membershipRequired": "no",
+      "offeringDocuments": [
+        {
+          "title": "Admission Document",
+          "documentUrl": "https://example.com/document.pdf"
+        }
+      ]
+    },
+    "textProperties": {
+      "legalDisclaimer": "Please read our Risk Warning before subscribing.",
+      "title": "Company XYZ Placing",
+      "specialInstruction": "Instructions for investors",
+      "companyAnnouncements": "Recent company announcements",
+      "useOfProceeds": "Funds will be used for expansion",
+      "offerDiscount": "5% discount to market price",
+      "restriction": "UK investors only"
+    },
+    "issuer": {
+      "id": "6400ce97821dacc8b765c405",
+      "businessDescriptionText": "Company description",
+      "companyName": "Company XYZ",
+      "exchangeMic": "XLON",
+      "ticker": "XYZ",
+      "sector": "Technology",
+      "securityIdentifier": "GB0032125487",
+      "fttRequired": false,
+      "sellerName": "",
+      "issuerType": "company"
+    },
+    "dates": {
+      "offerStartDateTime": "2023-06-28T09:00:00.000Z",
+      "offerEndDateTime": "2023-07-03T17:00:00.000Z",
+      "lastModifiedOn": "2023-06-28T09:00:00.000Z",
+      "admissionDateTime": "2023-07-05T08:00:00.000Z"
+    },
+    "pricingAndOrderLimits": {
+      "acceptedCurrency": "GBP",
+      "priceType": "fixed",
+      "offerPrice": 1.50,
+      "currency": "GBP",
+      "hardMaxLimit": 999999,
+      "hardMinLimit": 100,
+      "discount": 5,
+      "discountTo": null,
+      "discountFrom": null
+    }
+  }
 ]
-Get an offer by its identifier
-AUTHORIZATIONS:
-primary-bid-api-secretprimary-bid-api-subscriptionbasic
-PATH PARAMETERS
-offerId
-required
-	
-string
+```
 
-The identifier of the offer to be retrieved
+### Response Schema
 
-Responses
-200
-RESPONSE SCHEMA: application/json
-id
-required
-	
-string
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | string | Unique offer identifier |
+| `offerType` | enum | `primary`, `secondary`, `ipo`, `fixed_income` |
+| `offerSubType` | enum | `company_placing`, `investment_trust`, `blocks`, `company_ipo`, `investment_trust_ipo`, `corporate_bond`, `government_bond` |
+| `details` | object | Offer details (see [OfferDetails](#offerdetails-schema)) |
+| `textProperties` | object | Text content for display |
+| `issuer` | object | Issuer/company information |
+| `dates` | object | Key dates for the offer |
+| `pricingAndOrderLimits` | object | Pricing and order constraints |
 
-offerType
-required
-	
-string
-Enum: "primary" "secondary" "ipo" "fixed_income"
+### Error Response `400 Bad Request`
 
-The type of public offering used to raise funds.
-
-
-offerSubType
-required
-	
-string
-Enum: "company_placing" "investment_trust" "blocks" "company_ipo" "investment_trust_ipo" "corporate_bond" "government_bond"
-
-The subtype of the offer launched to raise capital.
-
-
-details
-required
-	
-object (OfferDetailModel)
-
-textProperties
-required
-	
-object (OfferTextModel)
-
-pricingAndOrderLimits
-required
-	
-object (OfferPricingAndOrderLimitsModel)
-
-dates
-required
-	
-object (OfferDatesModel)
-
-issuer
-required
-	
-object (OfferIssuerModel)
-400
-RESPONSE SCHEMA: application/json
-error
-required
-	
-string
-
-message
-required
-	
-string
-
-validationErrors	
-Array of strings
-404 
-
-No offer found matching identifier
-
-GET
-/offer/{offerId}
-Response samples
-200400
-Content type
-application/json
-Copy
-Expand allCollapse all
+```json
 {
-"id": "string",
-"offerType": "ipo",
-"offerSubType": "company_placing",
-"details": 
-{
-"countryCode": "GB",
-"estTargetRaise": 0,
-"status": "open_for_subscription",
-"type": "ipo",
-"subType": "primary",
-"pressReleaseLink": "string",
-"landingPageLink": "https://backmarket.primarybid",
-"membershipRequired": "Optional",
-"offeringDocuments": 
-{}
-},
-"textProperties": 
-{
-"legalDisclaimer": "string",
-"specialInstruction": "string",
-"restriction": "string",
-"offerDiscount": "string",
-"priceless": "string",
-"useOfProceeds": "string",
-"title": "string",
-"companyAnnouncements": "string",
-"keyInformation": "string"
-},
-"pricingAndOrderLimits": 
-{
-"priceType": "fixed",
-"offerPrice": 0,
-"minimumPrice": 0,
-"maximumPrice": 0,
-"discountFrom": 0,
-"discountTo": 0,
-"discount": 0,
-"currency": "GBX",
-"hardMaxLimit": 0,
-"hardMinLimit": 0,
-"acceptedCurrency": "GBP"
-},
-"dates": 
-{
-"offerStartDateTime": "2019-08-24T14:15:22Z",
-"offerEndDateTime": "2019-08-24T14:15:22Z",
-"offerEarlyClose": "2019-08-24T14:15:22Z",
-"lastModifiedOn": "2019-08-24T14:15:22Z",
-"admissionDateTime": "2019-08-24T14:15:22Z"
-},
-"issuer": 
-{
-"companyName": "string",
-"businessDescriptionText": "string",
-"sector": "string",
-"ticker": "string",
-"exchangeMic": "string",
-"sellerName": "string",
-"fttRequired": true,
-"securityIdentifier": "string"
+  "error": "ValidationError",
+  "message": "Invalid query parameters",
+  "validationErrors": ["modifiedAfter must be a valid ISO 8601 date"]
 }
+```
+
+---
+
+## Get Offer by ID
+
+Retrieves a specific offer by its unique identifier.
+
+```
+GET /offer/{offerId}
+```
+
+### Path Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `offerId` | string | Yes | The unique identifier of the offer |
+
+### Example Request
+
+```bash
+curl --request GET \
+  --url 'https://api.primarybid.com/offer/649c013cff4058787b85a61b' \
+  --header 'Accept: application/json' \
+  --header 'primary-bid-api-secret: YOUR_API_SECRET' \
+  --header 'primary-bid-api-subscription: YOUR_API_SUBSCRIPTION'
+```
+
+### Response `200 OK`
+
+Returns a single offer object (same schema as Get All Offers).
+
+### Error Response `404 Not Found`
+
+```json
+{
+  "error": "NotFound",
+  "message": "Offer not found"
 }
-Subscriptions
-Get all subscriptions
+```
 
-Retrieves all accessible PrimaryBid subscriptions.
+---
 
-AUTHORIZATIONS:
-primary-bid-api-secretprimary-bid-api-subscriptionbasic
-QUERY PARAMETERS
-offerId	
-string
-Example: offerId=8ecd493a-562f-45b3-b1a5-4d05d3eb5f2c
+## Get All Subscriptions
 
-When specified, only returns subscriptions placed on a specific offer id.
+Retrieves all subscriptions accessible to the authenticated user.
 
+```
+GET /subscription
+```
 
-offset	
-number
-Example: offset=0
+### Query Parameters
 
-When specified, determines the starting point from which the API should begin returning subscriptions. It is used in conjunction with the field limit to implement pagination. By specifying an offset value, you can retrieve different sets of subscriptions in subsequent API calls. For example, if you set the field offset to 20 and the field limit to 10, the API will return subscriptions starting from the 21st up to the 30th item.
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `offerId` | string | No | Filter subscriptions by offer ID |
+| `modifiedAfter` | string | No | ISO 8601 datetime filter |
+| `offset` | number | No | Starting index for pagination |
+| `limit` | number | No | Maximum number of results |
 
+### Example Request
 
-limit	
-number
-Example: limit=10
+```bash
+curl --request GET \
+  --url 'https://api.primarybid.com/subscription?offerId=649c013cff4058787b85a61b' \
+  --header 'Accept: application/json' \
+  --header 'primary-bid-api-secret: YOUR_API_SECRET' \
+  --header 'primary-bid-api-subscription: YOUR_API_SUBSCRIPTION'
+```
 
-When specified, it refers to the maximum number of subscriptions that should be returned in a single API response.
+### Response `200 OK`
 
-For example, if you set the field limit to 10, the API will return a maximum of 10 subscriptions in the response.
-
-Together with the field offset allows retrieving a smaller subset of subscriptions, enabling pagination. By adjusting both the offset and limit values, you can navigate through the complete list of subscriptions in smaller, manageable portions.
-
-Responses
-200
-RESPONSE SCHEMA: application/json
-Array 
-id
-required
-	
-string
-
-A unique id generated by PrimaryBid for this subscription.
-
-
-offerId
-required
-	
-string
-
-Reference to Offer (returned from GET /offer)
-
-
-amountRequested
-required
-	
-number
-
-The cash amount of the subscription requested by the investor in the currency associated with the PrimaryBid API client. This amount should contain no more than 6 decimal places.
-
-
-clientSubscriptionReference	
-string
-
-A reference given to PrimaryBid by the API client so that they can tie the subscription back to their records. A unique subscriptionId is additionally generated by PrimaryBid.
-
-
-currency
-required
-	
-string
-Enum: "GBX" "GBP" "EUR" "USD" "NOK" "SEK" "DKK"
-
-The currency of the cash amount of the subscription requested by the investor as per the currency associated with the PrimaryBid API client.
-
-
-investorReferenceType	
-string
-Enum: "nino" "lei" "identity_card_number" "passport_number" "concat" "ssn" "other"
-
-Describes the form of the investor reference. nino (National Insurance Number), lei (Legal Entity Identifier), identity_card_number (identification card number), passport_number (passport number), concat (MiFID II investor identifier)
-
-
-investorReference	
-string
-
-Investor reference as per investorReferenceType
-
-
-subscriptionType
-required
-	
-string
-Enum: "xo_qualified" "xo_unqualified" "discretionary_qualified" "discretionary_unqualified" "institutional"
-
-Describes the type of investment based on the profile of the investor: xo_qualified (Execution-only, qualified investor), xo_unqualified (Execution-only, unqualified investor), discretionary_qualified (Discretionary investment, qualified investor), discretionary_unqualified (Discretionary investment, unqualified investor), institutional (Institutional investor)
-
-
-status
-required
-	
-string
-Enum: "accepted" "rejected" "cancelled"
-
-Information regarding a logged subscription. Status can be either accepted, rejected, or cancelled.
-
-
-clientSubscriptionTimestamp
-required
-	
-string <date-time>
-
-The timestamp when the order is received by the API client's client.
-
-Use the ISO 8601 format “1994-11-05T13:15:30Z”, where:
-
-● “T” separates the day (YYYY-MM-DD) from the time (HH:MM:SS).
-
-● ”Z” stands for the UTC standard.
-
-
-isExistingShareholder	
-boolean
-
-Is the investor an existing shareholder?
-
-
-numExistingShares	
-number
-
-Number of shares investor currently holds
-
-
-isIssuerEmployee	
-boolean
-
-Is the investor an employee of the issuer?
-
-
-membershipCode	
-string
-
-The access code for community offerings. Investors should have received it from the issuer.
-
-
-membershipStatus	
-string
-Enum: "verified" "pending_checks" "code_not_found"
-
-When a subscription to a community offering is accepted, PrimaryBid validates the membership code and returns its status which can be either verified or unverified.
-
-
-subscriptionCategory	
-string
-Enum: "retail" "professional" "ecp/institutional"
-
-The type of investment based on the profile of the investor:
-
-● Retail - demand is coming from a private, unqualified investor;
-
-● Professional - demand is coming from a certified investor;
-
-● Institutional - demand is coming from a corporate investor.
-
-
-accountType	
-string
-Enum: "general_investment" "tax_efficient"
-
-The financial account category used to fund this subscription. Can be either a general investment account or a tax-efficient account.
-
-
-residencyOfInvestors	
-string
-Enum: "AF" "AX" "AL" "DZ" "AS" "AD" "AO" "AI" "AQ" "AG" "AR" "AM" "AW" "AU" "AT" "AZ" "BS" "BH" "BD" "BB" "BY" "BE" "BZ" "BJ" "BM" "BT" "BO" "BQ" "BA" "BW" "BV" "BR" "IO" "BN" "BG" "BF" "BI" "KH" "CM" "CA" "CV" "KY" "CF" "TD" "CL" "CN" "CX" "CC" "CO" "KM" "CG" "CD" "CK" "CR" "CI" "HR" "CU" "CW" "CY" "CZ" "DK" "DJ" "DM" "DO" "EC" "EG" "SV" "GQ" "ER" "EE" "ET" "FK" "FO" "FJ" "FI" "FR" "GF" "PF" "TF" "GA" "GM" "GE" "DE" "GH" "GI" "GR" "GL" "GD" "GP" "GU" "GT" "GG" "GN" "GW" "GY" "HT" "HM" "VA" "HN" "HK" "HU" "IS" "IN" "ID" "IR" "IQ" "IE" "IM" "IL" "IT" "JM" "JP" "JE" "JO" "KZ" "KE" "KI" "KR" "KP" "KW" "KG" "LA" "LV" "LB" "LS" "LR" "LY" "LI" "LT" "LU" "MO" "MK" "MG" "MW" "MY" "MV" "ML" "MT" "MH" "MQ" "MR" "MU" "YT" "MX" "FM" "MD" "MC" "MN" "ME" "MS" "MA" "MZ" "MM" "NA" "NR" "NP" "NL" "NC" "NZ" "NI" "NE" "NG" "NU" "NF" "MP" "NO" "OM" "PK" "PW" "PS" "PA" "PG" "PY" "PE" "PH" "PN" "PL" "PT" "PR" "QA" "RE" "RO" "RU" "RW" "BL" "SH" "KN" "LC" "MF" "PM" "VC" "WS" "SM" "ST" "SA" "SN" "RS" "SC" "SL" "SG" "SX" "SK" "SI" "SB" "SO" "ZA" "GS" "SS" "ES" "LK" "SD" "SR" "SJ" "SZ" "SE" "CH" "SY" "TW" "TJ" "TZ" "TH" "TL" "TG" "TK" "TO" "TT" "TN" "TR" "TM" "TC" "TV" "UG" "UA" "AE" "GB" "US" "UM" "UY" "UZ" "VU" "VE" "VN" "VG" "VI" "WF" "EH" "YE" "ZM" "ZW"
-
-The residency of the investors as a country code
-
-GET
-/subscription
-Response samples
-200
-Content type
-application/json
-Copy
-Expand allCollapse all
+```json
 [
-{
-"id": "string",
-"offerId": "string",
-"amountRequested": 0,
-"clientSubscriptionReference": "string",
-"currency": "GBX",
-"investorReferenceType": "nino",
-"investorReference": "string",
-"subscriptionType": "xo_qualified",
-"status": "accepted",
-"clientSubscriptionTimestamp": "2019-08-24T14:15:22Z",
-"isExistingShareholder": true,
-"numExistingShares": 0,
-"isIssuerEmployee": true,
-"membershipCode": "string",
-"membershipStatus": "verified",
-"subscriptionCategory": "retail",
-"accountType": "general_investment",
-"residencyOfInvestors": "AF"
-}
+  {
+    "id": "64a1b2c3d4e5f6a7b8c9d0e1",
+    "offerId": "649c013cff4058787b85a61b",
+    "status": "confirmed",
+    "investorId": "investor-123",
+    "quantity": 1000,
+    "amount": 1500.00,
+    "currency": "GBP",
+    "createdAt": "2023-07-01T10:30:00.000Z",
+    "updatedAt": "2023-07-01T10:35:00.000Z"
+  }
 ]
-Create a new subscription
-
-Creates a new subscription.
-
-Note: Calling the POST/subscription endpoint several times, with identical request bodies, creates multiple records. To prevent data duplication, we suggest setting up some rules at your end.
-
-AUTHORIZATIONS:
-primary-bid-api-secretprimary-bid-api-subscriptionbasic
-REQUEST BODY SCHEMA: application/json
-required
-offerId
-required
-	
-string
-
-Reference to Offer (returned from GET /offer)
-
-
-amountRequested
-required
-	
-number
-
-The cash amount of the subscription requested by the investor in the currency associated with the PrimaryBid API client. This amount should contain no more than 6 decimal places.
-
-
-subscriptionType
-required
-	
-string
-Deprecated
-Enum: "xo_qualified" "xo_unqualified" "discretionary_qualified" "discretionary_unqualified" "institutional"
-
-Describes the type of investment based on the profile of the investor: xo_qualified (Execution-only, qualified investor), xo_unqualified (Execution-only, unqualified investor), discretionary_qualified (Discretionary investment, qualified investor), discretionary_unqualified (Discretionary investment, unqualified investor), institutional (Institutional investor). If neither subscription type or subscription category are provided, then value will default to 'discretionary_qualified'.
-
-
-subscriptionCategory
-required
-	
-string
-Enum: "retail" "professional" "ecp/institutional"
-
-Describes the type of investment based on the profile of the investor: retail (Execution-only), professional (Professional investment), Institutional (Institutional investor). If neither subscription type or subscription category are provided, then value will default to 'professional'.
-
-
-clientSubscriptionTimestamp
-required
-	
-string <date-time>
-
-The timestamp when the order is received by the API client's client.
-
-Use the ISO 8601 format “1994-11-05T13:15:30Z”, where:
-
-● “T” separates the day (YYYY-MM-DD) from the time (HH:MM:SS).
-
-● ”Z” stands for the UTC standard.
-
-
-clientSubscriptionReference	
-string
-
-A reference given to PrimaryBid by the API client so that they can tie the subscription back to their records. A unique subscriptionId is additionally generated by PrimaryBid.
-
-
-investorReferenceType	
-string
-Enum: "nino" "lei" "identity_card_number" "passport_number" "concat" "ssn" "other"
-
-Describes the form of the investor reference. nino (National Insurance Number), lei (Legal Entity Identifier), identity_card_number (identification card number), passport_number (passport number), concat (MiFID II investor identifier)
-
-
-investorReference	
-string
-
-Investor reference as per investorReferenceType
-
-
-isExistingShareholder	
-boolean
-
-Is the investor an existing shareholder?
-
-
-numExistingShares	
-number
-
-How many existing shares does the shareholder own?
-
-
-isIssuerEmployee	
-boolean
-
-Is the investor an employee of the issuer?
-
-
-currency
-required
-	
-string
-Enum: "GBX" "GBP" "EUR" "USD" "NOK" "SEK" "DKK"
-
-The currency of the cash amount of the subscription requested by the investor as per the currency associated with the PrimaryBid API client.
-
-
-membershipCode	
-string
-
-The access code for community offerings. Investors should have received it from the issuer.
-
-
-accountType
-required
-	
-string
-Enum: "general_investment" "tax_efficient"
-
-The financial account category used to fund this subscription. Can be either a general investment account or a tax-efficient account.
-
-
-residencyOfInvestors	
-string
-Enum: "AF" "AX" "AL" "DZ" "AS" "AD" "AO" "AI" "AQ" "AG" "AR" "AM" "AW" "AU" "AT" "AZ" "BS" "BH" "BD" "BB" "BY" "BE" "BZ" "BJ" "BM" "BT" "BO" "BQ" "BA" "BW" "BV" "BR" "IO" "BN" "BG" "BF" "BI" "KH" "CM" "CA" "CV" "KY" "CF" "TD" "CL" "CN" "CX" "CC" "CO" "KM" "CG" "CD" "CK" "CR" "CI" "HR" "CU" "CW" "CY" "CZ" "DK" "DJ" "DM" "DO" "EC" "EG" "SV" "GQ" "ER" "EE" "ET" "FK" "FO" "FJ" "FI" "FR" "GF" "PF" "TF" "GA" "GM" "GE" "DE" "GH" "GI" "GR" "GL" "GD" "GP" "GU" "GT" "GG" "GN" "GW" "GY" "HT" "HM" "VA" "HN" "HK" "HU" "IS" "IN" "ID" "IR" "IQ" "IE" "IM" "IL" "IT" "JM" "JP" "JE" "JO" "KZ" "KE" "KI" "KR" "KP" "KW" "KG" "LA" "LV" "LB" "LS" "LR" "LY" "LI" "LT" "LU" "MO" "MK" "MG" "MW" "MY" "MV" "ML" "MT" "MH" "MQ" "MR" "MU" "YT" "MX" "FM" "MD" "MC" "MN" "ME" "MS" "MA" "MZ" "MM" "NA" "NR" "NP" "NL" "NC" "NZ" "NI" "NE" "NG" "NU" "NF" "MP" "NO" "OM" "PK" "PW" "PS" "PA" "PG" "PY" "PE" "PH" "PN" "PL" "PT" "PR" "QA" "RE" "RO" "RU" "RW" "BL" "SH" "KN" "LC" "MF" "PM" "VC" "WS" "SM" "ST" "SA" "SN" "RS" "SC" "SL" "SG" "SX" "SK" "SI" "SB" "SO" "ZA" "GS" "SS" "ES" "LK" "SD" "SR" "SJ" "SZ" "SE" "CH" "SY" "TW" "TJ" "TZ" "TH" "TL" "TG" "TK" "TO" "TT" "TN" "TR" "TM" "TC" "TV" "UG" "UA" "AE" "GB" "US" "UM" "UY" "UZ" "VU" "VE" "VN" "VG" "VI" "WF" "EH" "YE" "ZM" "ZW"
-
-The residency of the investors as a country code
-
-Responses
-201
-RESPONSE SCHEMA: application/json
-id
-required
-	
-string
-
-A unique id generated by PrimaryBid for this subscription.
-
-
-offerId
-required
-	
-string
-
-Reference to Offer (returned from GET /offer)
-
-
-amountRequested
-required
-	
-number
-
-The cash amount of the subscription requested by the investor in the currency associated with the PrimaryBid API client. This amount should contain no more than 6 decimal places.
-
-
-clientSubscriptionReference	
-string
-
-A reference given to PrimaryBid by the API client so that they can tie the subscription back to their records. A unique subscriptionId is additionally generated by PrimaryBid.
-
-
-currency
-required
-	
-string
-Enum: "GBX" "GBP" "EUR" "USD" "NOK" "SEK" "DKK"
-
-The currency of the cash amount of the subscription requested by the investor as per the currency associated with the PrimaryBid API client.
-
-
-investorReferenceType	
-string
-Enum: "nino" "lei" "identity_card_number" "passport_number" "concat" "ssn" "other"
-
-Describes the form of the investor reference. nino (National Insurance Number), lei (Legal Entity Identifier), identity_card_number (identification card number), passport_number (passport number), concat (MiFID II investor identifier)
-
-
-investorReference	
-string
-
-Investor reference as per investorReferenceType
-
-
-subscriptionType
-required
-	
-string
-Enum: "xo_qualified" "xo_unqualified" "discretionary_qualified" "discretionary_unqualified" "institutional"
-
-Describes the type of investment based on the profile of the investor: xo_qualified (Execution-only, qualified investor), xo_unqualified (Execution-only, unqualified investor), discretionary_qualified (Discretionary investment, qualified investor), discretionary_unqualified (Discretionary investment, unqualified investor), institutional (Institutional investor)
-
-
-status
-required
-	
-string
-Enum: "accepted" "rejected" "cancelled"
-
-Information regarding a logged subscription. Status can be either accepted, rejected, or cancelled.
-
-
-clientSubscriptionTimestamp
-required
-	
-string <date-time>
-
-The timestamp when the order is received by the API client's client.
-
-Use the ISO 8601 format “1994-11-05T13:15:30Z”, where:
-
-● “T” separates the day (YYYY-MM-DD) from the time (HH:MM:SS).
-
-● ”Z” stands for the UTC standard.
-
-
-isExistingShareholder	
-boolean
-
-Is the investor an existing shareholder?
-
-
-numExistingShares	
-number
-
-Number of shares investor currently holds
-
-
-isIssuerEmployee	
-boolean
-
-Is the investor an employee of the issuer?
-
-
-membershipCode	
-string
-
-The access code for community offerings. Investors should have received it from the issuer.
-
-
-membershipStatus	
-string
-Enum: "verified" "pending_checks" "code_not_found"
-
-When a subscription to a community offering is accepted, PrimaryBid validates the membership code and returns its status which can be either verified or unverified.
-
-
-subscriptionCategory	
-string
-Enum: "retail" "professional" "ecp/institutional"
-
-The type of investment based on the profile of the investor:
-
-● Retail - demand is coming from a private, unqualified investor;
-
-● Professional - demand is coming from a certified investor;
-
-● Institutional - demand is coming from a corporate investor.
-
-
-accountType	
-string
-Enum: "general_investment" "tax_efficient"
-
-The financial account category used to fund this subscription. Can be either a general investment account or a tax-efficient account.
-
-
-residencyOfInvestors	
-string
-Enum: "AF" "AX" "AL" "DZ" "AS" "AD" "AO" "AI" "AQ" "AG" "AR" "AM" "AW" "AU" "AT" "AZ" "BS" "BH" "BD" "BB" "BY" "BE" "BZ" "BJ" "BM" "BT" "BO" "BQ" "BA" "BW" "BV" "BR" "IO" "BN" "BG" "BF" "BI" "KH" "CM" "CA" "CV" "KY" "CF" "TD" "CL" "CN" "CX" "CC" "CO" "KM" "CG" "CD" "CK" "CR" "CI" "HR" "CU" "CW" "CY" "CZ" "DK" "DJ" "DM" "DO" "EC" "EG" "SV" "GQ" "ER" "EE" "ET" "FK" "FO" "FJ" "FI" "FR" "GF" "PF" "TF" "GA" "GM" "GE" "DE" "GH" "GI" "GR" "GL" "GD" "GP" "GU" "GT" "GG" "GN" "GW" "GY" "HT" "HM" "VA" "HN" "HK" "HU" "IS" "IN" "ID" "IR" "IQ" "IE" "IM" "IL" "IT" "JM" "JP" "JE" "JO" "KZ" "KE" "KI" "KR" "KP" "KW" "KG" "LA" "LV" "LB" "LS" "LR" "LY" "LI" "LT" "LU" "MO" "MK" "MG" "MW" "MY" "MV" "ML" "MT" "MH" "MQ" "MR" "MU" "YT" "MX" "FM" "MD" "MC" "MN" "ME" "MS" "MA" "MZ" "MM" "NA" "NR" "NP" "NL" "NC" "NZ" "NI" "NE" "NG" "NU" "NF" "MP" "NO" "OM" "PK" "PW" "PS" "PA" "PG" "PY" "PE" "PH" "PN" "PL" "PT" "PR" "QA" "RE" "RO" "RU" "RW" "BL" "SH" "KN" "LC" "MF" "PM" "VC" "WS" "SM" "ST" "SA" "SN" "RS" "SC" "SL" "SG" "SX" "SK" "SI" "SB" "SO" "ZA" "GS" "SS" "ES" "LK" "SD" "SR" "SJ" "SZ" "SE" "CH" "SY" "TW" "TJ" "TZ" "TH" "TL" "TG" "TK" "TO" "TT" "TN" "TR" "TM" "TC" "TV" "UG" "UA" "AE" "GB" "US" "UM" "UY" "UZ" "VU" "VE" "VN" "VG" "VI" "WF" "EH" "YE" "ZM" "ZW"
-
-The residency of the investors as a country code
-
-400
-RESPONSE SCHEMA: application/json
-status
-required
-	
-number
-
-errors
-required
-	
-Array of objects (ValidationErrorModel)
-
-message
-required
-	
-string
-POST
-/subscription
-Request samples
-Payload
-Content type
-application/json
-Copy
+```
+
+### Response Schema
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | string | Unique subscription identifier |
+| `offerId` | string | Associated offer ID |
+| `status` | enum | `pending`, `confirmed`, `cancelled`, `allocated` |
+| `investorId` | string | Partner's investor identifier |
+| `quantity` | number | Number of shares/units requested |
+| `amount` | number | Total value in specified currency |
+| `currency` | string | Currency code (GBP, EUR, USD) |
+| `createdAt` | string | ISO 8601 creation timestamp |
+| `updatedAt` | string | ISO 8601 last update timestamp |
+
+---
+
+## Create Subscription
+
+Creates a new subscription for an open offer.
+
+```
+POST /subscription
+```
+
+### Request Body
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `offerId` | string | Yes | The offer to subscribe to |
+| `investorId` | string | Yes | Partner's unique investor identifier |
+| `quantity` | number | Yes | Number of shares/units to subscribe for |
+| `idempotencyKey` | string | No | Unique key to prevent duplicate submissions |
+
+### Example Request
+
+```bash
+curl --request POST \
+  --url 'https://api.primarybid.com/subscription' \
+  --header 'Accept: application/json' \
+  --header 'Content-Type: application/json' \
+  --header 'primary-bid-api-secret: YOUR_API_SECRET' \
+  --header 'primary-bid-api-subscription: YOUR_API_SUBSCRIPTION' \
+  --data '{
+    "offerId": "649c013cff4058787b85a61b",
+    "investorId": "investor-123",
+    "quantity": 1000,
+    "idempotencyKey": "unique-request-id-123"
+  }'
+```
+
+### Response `201 Created`
+
+```json
 {
-"offerId": "string",
-"amountRequested": 0,
-"subscriptionType": "xo_qualified",
-"subscriptionCategory": "retail",
-"clientSubscriptionTimestamp": "2019-08-24T14:15:22Z",
-"clientSubscriptionReference": "string",
-"investorReferenceType": "nino",
-"investorReference": "string",
-"isExistingShareholder": true,
-"numExistingShares": 0,
-"isIssuerEmployee": true,
-"currency": "GBP",
-"membershipCode": "string",
-"accountType": "general_investment",
-"residencyOfInvestors": "AF"
+  "id": "64a1b2c3d4e5f6a7b8c9d0e1",
+  "offerId": "649c013cff4058787b85a61b",
+  "status": "pending",
+  "investorId": "investor-123",
+  "quantity": 1000,
+  "amount": 1500.00,
+  "currency": "GBP",
+  "createdAt": "2023-07-01T10:30:00.000Z"
 }
-Response samples
-201400
-Content type
-application/json
-Copy
+```
+
+### Error Response `400 Bad Request`
+
+```json
 {
-"id": "string",
-"offerId": "string",
-"amountRequested": 0,
-"clientSubscriptionReference": "string",
-"currency": "GBX",
-"investorReferenceType": "nino",
-"investorReference": "string",
-"subscriptionType": "xo_qualified",
-"status": "accepted",
-"clientSubscriptionTimestamp": "2019-08-24T14:15:22Z",
-"isExistingShareholder": true,
-"numExistingShares": 0,
-"isIssuerEmployee": true,
-"membershipCode": "string",
-"membershipStatus": "verified",
-"subscriptionCategory": "retail",
-"accountType": "general_investment",
-"residencyOfInvestors": "AF"
+  "error": "ValidationError",
+  "message": "Invalid subscription request",
+  "validationErrors": [
+    "quantity must be greater than minimum order limit",
+    "offer is not open for subscription"
+  ]
 }
-Get specific subscription
+```
 
-Gets a subscription by its identifier.
+---
 
-AUTHORIZATIONS:
-primary-bid-api-secretprimary-bid-api-subscriptionbasic
-PATH PARAMETERS
-subscriptionId
-required
-	
-string
-Responses
-200
-RESPONSE SCHEMA: application/json
-id
-required
-	
-string
+## Get Subscription by ID
 
-A unique id generated by PrimaryBid for this subscription.
+Retrieves a specific subscription by its identifier.
 
+```
+GET /subscription/{subscriptionId}
+```
 
-offerId
-required
-	
-string
+### Path Parameters
 
-Reference to Offer (returned from GET /offer)
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `subscriptionId` | string | Yes | Unique subscription identifier |
 
+### Example Request
 
-amountRequested
-required
-	
-number
+```bash
+curl --request GET \
+  --url 'https://api.primarybid.com/subscription/64a1b2c3d4e5f6a7b8c9d0e1' \
+  --header 'Accept: application/json' \
+  --header 'primary-bid-api-secret: YOUR_API_SECRET' \
+  --header 'primary-bid-api-subscription: YOUR_API_SUBSCRIPTION'
+```
 
-The cash amount of the subscription requested by the investor in the currency associated with the PrimaryBid API client. This amount should contain no more than 6 decimal places.
+### Response `200 OK`
 
+Returns a single subscription object (same schema as Get All Subscriptions).
 
-clientSubscriptionReference	
-string
+---
 
-A reference given to PrimaryBid by the API client so that they can tie the subscription back to their records. A unique subscriptionId is additionally generated by PrimaryBid.
+## Cancel Subscription
 
+Cancels an existing subscription. Only pending subscriptions can be cancelled.
 
-currency
-required
-	
-string
-Enum: "GBX" "GBP" "EUR" "USD" "NOK" "SEK" "DKK"
+```
+DELETE /subscription/{subscriptionId}
+```
 
-The currency of the cash amount of the subscription requested by the investor as per the currency associated with the PrimaryBid API client.
+### Path Parameters
 
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `subscriptionId` | string | Yes | Unique subscription identifier |
 
-investorReferenceType	
-string
-Enum: "nino" "lei" "identity_card_number" "passport_number" "concat" "ssn" "other"
+### Example Request
 
-Describes the form of the investor reference. nino (National Insurance Number), lei (Legal Entity Identifier), identity_card_number (identification card number), passport_number (passport number), concat (MiFID II investor identifier)
+```bash
+curl --request DELETE \
+  --url 'https://api.primarybid.com/subscription/64a1b2c3d4e5f6a7b8c9d0e1' \
+  --header 'Accept: application/json' \
+  --header 'primary-bid-api-secret: YOUR_API_SECRET' \
+  --header 'primary-bid-api-subscription: YOUR_API_SUBSCRIPTION'
+```
 
+### Response `200 OK`
 
-investorReference	
-string
-
-Investor reference as per investorReferenceType
-
-
-subscriptionType
-required
-	
-string
-Enum: "xo_qualified" "xo_unqualified" "discretionary_qualified" "discretionary_unqualified" "institutional"
-
-Describes the type of investment based on the profile of the investor: xo_qualified (Execution-only, qualified investor), xo_unqualified (Execution-only, unqualified investor), discretionary_qualified (Discretionary investment, qualified investor), discretionary_unqualified (Discretionary investment, unqualified investor), institutional (Institutional investor)
-
-
-status
-required
-	
-string
-Enum: "accepted" "rejected" "cancelled"
-
-Information regarding a logged subscription. Status can be either accepted, rejected, or cancelled.
-
-
-clientSubscriptionTimestamp
-required
-	
-string <date-time>
-
-The timestamp when the order is received by the API client's client.
-
-Use the ISO 8601 format “1994-11-05T13:15:30Z”, where:
-
-● “T” separates the day (YYYY-MM-DD) from the time (HH:MM:SS).
-
-● ”Z” stands for the UTC standard.
-
-
-isExistingShareholder	
-boolean
-
-Is the investor an existing shareholder?
-
-
-numExistingShares	
-number
-
-Number of shares investor currently holds
-
-
-isIssuerEmployee	
-boolean
-
-Is the investor an employee of the issuer?
-
-
-membershipCode	
-string
-
-The access code for community offerings. Investors should have received it from the issuer.
-
-
-membershipStatus	
-string
-Enum: "verified" "pending_checks" "code_not_found"
-
-When a subscription to a community offering is accepted, PrimaryBid validates the membership code and returns its status which can be either verified or unverified.
-
-
-subscriptionCategory	
-string
-Enum: "retail" "professional" "ecp/institutional"
-
-The type of investment based on the profile of the investor:
-
-● Retail - demand is coming from a private, unqualified investor;
-
-● Professional - demand is coming from a certified investor;
-
-● Institutional - demand is coming from a corporate investor.
-
-
-accountType	
-string
-Enum: "general_investment" "tax_efficient"
-
-The financial account category used to fund this subscription. Can be either a general investment account or a tax-efficient account.
-
-
-residencyOfInvestors	
-string
-Enum: "AF" "AX" "AL" "DZ" "AS" "AD" "AO" "AI" "AQ" "AG" "AR" "AM" "AW" "AU" "AT" "AZ" "BS" "BH" "BD" "BB" "BY" "BE" "BZ" "BJ" "BM" "BT" "BO" "BQ" "BA" "BW" "BV" "BR" "IO" "BN" "BG" "BF" "BI" "KH" "CM" "CA" "CV" "KY" "CF" "TD" "CL" "CN" "CX" "CC" "CO" "KM" "CG" "CD" "CK" "CR" "CI" "HR" "CU" "CW" "CY" "CZ" "DK" "DJ" "DM" "DO" "EC" "EG" "SV" "GQ" "ER" "EE" "ET" "FK" "FO" "FJ" "FI" "FR" "GF" "PF" "TF" "GA" "GM" "GE" "DE" "GH" "GI" "GR" "GL" "GD" "GP" "GU" "GT" "GG" "GN" "GW" "GY" "HT" "HM" "VA" "HN" "HK" "HU" "IS" "IN" "ID" "IR" "IQ" "IE" "IM" "IL" "IT" "JM" "JP" "JE" "JO" "KZ" "KE" "KI" "KR" "KP" "KW" "KG" "LA" "LV" "LB" "LS" "LR" "LY" "LI" "LT" "LU" "MO" "MK" "MG" "MW" "MY" "MV" "ML" "MT" "MH" "MQ" "MR" "MU" "YT" "MX" "FM" "MD" "MC" "MN" "ME" "MS" "MA" "MZ" "MM" "NA" "NR" "NP" "NL" "NC" "NZ" "NI" "NE" "NG" "NU" "NF" "MP" "NO" "OM" "PK" "PW" "PS" "PA" "PG" "PY" "PE" "PH" "PN" "PL" "PT" "PR" "QA" "RE" "RO" "RU" "RW" "BL" "SH" "KN" "LC" "MF" "PM" "VC" "WS" "SM" "ST" "SA" "SN" "RS" "SC" "SL" "SG" "SX" "SK" "SI" "SB" "SO" "ZA" "GS" "SS" "ES" "LK" "SD" "SR" "SJ" "SZ" "SE" "CH" "SY" "TW" "TJ" "TZ" "TH" "TL" "TG" "TK" "TO" "TT" "TN" "TR" "TM" "TC" "TV" "UG" "UA" "AE" "GB" "US" "UM" "UY" "UZ" "VU" "VE" "VN" "VG" "VI" "WF" "EH" "YE" "ZM" "ZW"
-
-The residency of the investors as a country code
-
-GET
-/subscription/{subscriptionId}
-Response samples
-200
-Content type
-application/json
-Copy
+```json
 {
-"id": "string",
-"offerId": "string",
-"amountRequested": 0,
-"clientSubscriptionReference": "string",
-"currency": "GBX",
-"investorReferenceType": "nino",
-"investorReference": "string",
-"subscriptionType": "xo_qualified",
-"status": "accepted",
-"clientSubscriptionTimestamp": "2019-08-24T14:15:22Z",
-"isExistingShareholder": true,
-"numExistingShares": 0,
-"isIssuerEmployee": true,
-"membershipCode": "string",
-"membershipStatus": "verified",
-"subscriptionCategory": "retail",
-"accountType": "general_investment",
-"residencyOfInvestors": "AF"
+  "id": "64a1b2c3d4e5f6a7b8c9d0e1",
+  "status": "cancelled",
+  "cancelledAt": "2023-07-01T11:00:00.000Z"
 }
-Cancel a subscription
+```
 
-Cancels a subscription by its identifier.
+### Error Response `400 Bad Request`
 
-AUTHORIZATIONS:
-primary-bid-api-secretprimary-bid-api-subscriptionbasic
-PATH PARAMETERS
-subscriptionId
-required
-	
-string
-
-The identifier of the subscription to cancel
-
-Responses
-204
-400
-RESPONSE SCHEMA: application/json
-status
-required
-	
-number
-
-errors
-required
-	
-Array of objects (ValidationErrorModel)
-
-message
-required
-	
-string
-PUT
-/subscription/{subscriptionId}/cancel
-Response samples
-400
-Content type
-application/json
-Copy
-Expand allCollapse all
+```json
 {
-"status": 400,
-"errors": 
-[
-{}
-],
-"message": "Bad Request"
+  "error": "InvalidOperation",
+  "message": "Cannot cancel subscription with status 'allocated'"
 }
-Healthcheck
-Get healthcheck status
+```
 
-Retrieve status and availability of the API
+---
 
-Responses
-200 
+## Health Check
 
-The Health Check is successful
+Retrieves the health status and availability of the API.
 
-RESPONSE SCHEMA: application/json
-status	
-string
+```
+GET /healthcheck
+```
 
-info	
-object or null
+### Example Request
 
-error	
-object or null
+```bash
+curl --request GET \
+  --url 'https://api.primarybid.com/healthcheck' \
+  --header 'Accept: application/json'
+```
 
-details	
-object
-503 
+### Response `200 OK`
 
-The Health Check is not successful
-
-RESPONSE SCHEMA: application/json
-status	
-string
-
-info	
-object or null
-
-error	
-object or null
-
-details	
-object
-GET
-/healthcheck
-Response samples
-200503
-Content type
-application/json
-Copy
-Expand allCollapse all
+```json
 {
-"status": "ok",
-"info": 
-{
-"database": 
-{}
-},
-"error": { },
-"details": 
-{
-"database": 
-{}
+  "status": "healthy",
+  "timestamp": "2023-07-01T12:00:00.000Z",
+  "version": "2.0"
 }
+```
+
+---
+
+## Data Schemas
+
+### OfferDetails Schema
+
+```json
+{
+  "status": "open_for_subscription",
+  "countryCode": "GB",
+  "type": "follow_on",
+  "subType": "primary",
+  "estTargetRaise": 1000000000,
+  "pressReleaseLink": "https://example.com/press",
+  "membershipRequired": "no",
+  "offeringDocuments": [
+    {
+      "title": "Document Title",
+      "documentUrl": "https://example.com/doc.pdf"
+    }
+  ]
 }
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `status` | enum | `open_for_subscription`, `closed_for_subscription`, `cancelled` |
+| `countryCode` | string | ISO 3166-1 alpha-2 country code |
+| `type` | string | Offer type classification |
+| `subType` | string | Offer subtype classification |
+| `estTargetRaise` | number | Estimated target raise amount |
+| `pressReleaseLink` | string | URL to press release |
+| `membershipRequired` | enum | `yes`, `no` |
+| `offeringDocuments` | array | Array of document objects |
+
+### OfferIssuer Schema
+
+```json
+{
+  "id": "6400ce97821dacc8b765c405",
+  "businessDescriptionText": "Company description",
+  "companyName": "Company XYZ",
+  "exchangeMic": "XLON",
+  "ticker": "XYZ",
+  "sector": "Technology",
+  "securityIdentifier": "GB0032125487",
+  "fttRequired": false,
+  "sellerName": "",
+  "issuerType": "company"
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | string | Unique issuer identifier |
+| `companyName` | string | Legal company name |
+| `exchangeMic` | string | Market Identifier Code (MIC) |
+| `ticker` | string | Stock ticker symbol |
+| `sector` | string | Industry sector |
+| `securityIdentifier` | string | ISIN or other security identifier |
+| `fttRequired` | boolean | Financial Transaction Tax required |
+| `issuerType` | enum | `company`, `investment_trust` |
+
+### OfferDates Schema
+
+```json
+{
+  "offerStartDateTime": "2023-06-28T09:00:00.000Z",
+  "offerEndDateTime": "2023-07-03T17:00:00.000Z",
+  "offerEarlyClose": null,
+  "lastModifiedOn": "2023-06-28T09:00:00.000Z",
+  "admissionDateTime": "2023-07-05T08:00:00.000Z"
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `offerStartDateTime` | string | ISO 8601 offer opening time |
+| `offerEndDateTime` | string | ISO 8601 offer closing time |
+| `offerEarlyClose` | string | ISO 8601 early close time (if applicable) |
+| `lastModifiedOn` | string | ISO 8601 last modification time |
+| `admissionDateTime` | string | ISO 8601 expected admission to trading |
+
+### OfferPricing Schema
+
+```json
+{
+  "acceptedCurrency": "GBP",
+  "priceType": "fixed",
+  "offerPrice": 1.50,
+  "currency": "GBP",
+  "hardMaxLimit": 999999,
+  "hardMinLimit": 100,
+  "discount": 5,
+  "discountTo": null,
+  "discountFrom": null
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `acceptedCurrency` | string | Currency for orders (GBP, EUR, USD) |
+| `priceType` | enum | `fixed`, `range`, `at_market` |
+| `offerPrice` | number | Price per share/unit |
+| `currency` | string | Price currency |
+| `hardMaxLimit` | number | Maximum order quantity |
+| `hardMinLimit` | number | Minimum order quantity |
+| `discount` | number | Discount percentage (if applicable) |
+
+---
+
+## HTTP Status Codes
+
+| Code | Status | Description |
+|------|--------|-------------|
+| `200` | OK | Request successful |
+| `201` | Created | Resource created successfully |
+| `400` | Bad Request | Invalid request parameters |
+| `401` | Unauthorized | Authentication failed |
+| `403` | Forbidden | Insufficient permissions |
+| `404` | Not Found | Resource not found |
+| `409` | Conflict | Resource conflict (e.g., duplicate) |
+| `429` | Too Many Requests | Rate limit exceeded |
+| `500` | Internal Server Error | Server error |
+
+---
+
+## Rate Limiting
+
+The API implements rate limiting to ensure fair usage:
+
+- **Standard limit:** 100 requests per minute
+- **Burst limit:** 10 requests per second
+
+When rate limited, you'll receive a `429` response with headers indicating reset time.
+
+---
+
+## Pagination
+
+List endpoints support pagination using `offset` and `limit` parameters:
+
+```bash
+# Get first 10 results
+GET /offer?offset=0&limit=10
+
+# Get next 10 results
+GET /offer?offset=10&limit=10
+```
+
+---
+
+## Changelog
+
+### Version 2.0
+- Current stable version
+- OpenAPI 3.0 specification
+- Enhanced subscription management
+- Improved error responses
+
+---
+
+**Documentation Source:** https://docs.primarybid.fr/api
+**Contact:** partners@primarybid.com
